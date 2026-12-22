@@ -5,11 +5,11 @@ use std::io;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::sync::{Condvar, Mutex};
 
-pub const fn ioc(dir: usize, nr: u8, size: usize) -> libc::c_ulong {
-    ((dir << 30) | (size << 16) | (0x94 << 8) | nr as usize) as libc::c_ulong
+pub const fn ioc(dir: usize, nr: u8, size: usize) -> libc::Ioctl {
+    ((dir << 30) | (size << 16) | (0x94 << 8) | nr as usize) as libc::Ioctl
 }
 // _IOWR(0x94, 17, struct btrfs_ioctl_search_args_v2)
-const BTRFS_IOC_TREE_SEARCH_V2: libc::c_ulong = ioc(3, 17, ARGS_LEN);
+const BTRFS_IOC_TREE_SEARCH_V2: libc::Ioctl = ioc(3, 17, ARGS_LEN);
 
 const KEY_LEN: usize = 104; // sizeof(struct btrfs_ioctl_search_key)
 const ARGS_LEN: usize = KEY_LEN + 8; // then the buffer's size and the buffer itself

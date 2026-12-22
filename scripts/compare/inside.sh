@@ -1,5 +1,6 @@
+#!/usr/bin/env bash
 # Runs in the virtual machine, as root: fill the disks if they are new, then time all tools.
-cd /tmp/shared
+cd /tmp/shared || exit
 mkdir -p /mnt/{ext4,xfs,btrfs}
 if ! [ -e filled ]; then
   for fs in ext4 xfs btrfs; do

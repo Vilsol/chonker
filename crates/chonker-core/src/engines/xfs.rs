@@ -15,12 +15,12 @@ use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU32, Ordering::Relaxed};
 use std::time::Duration;
 
 // _IOR('X', nr, a struct of `size` bytes)
-const fn ior(nr: usize, size: usize) -> libc::c_ulong {
-    ((2 << 30) | (size << 16) | ((b'X' as usize) << 8) | nr) as libc::c_ulong
+const fn ior(nr: usize, size: usize) -> libc::Ioctl {
+    ((2 << 30) | (size << 16) | ((b'X' as usize) << 8) | nr) as libc::Ioctl
 }
-const GEOMETRY: libc::c_ulong = ior(126, 256);
-const BULKSTAT: libc::c_ulong = ior(127, HEADER);
-const INUMBERS: libc::c_ulong = ior(128, HEADER);
+const GEOMETRY: libc::Ioctl = ior(126, 256);
+const BULKSTAT: libc::Ioctl = ior(127, HEADER);
+const INUMBERS: libc::Ioctl = ior(128, HEADER);
 
 const HEADER: usize = 64; // struct xfs_bulk_ireq, with the records right behind it
 const STAT: usize = 192; // struct xfs_bulkstat
@@ -53,13 +53,13 @@ fn header(flags: u32, group: u32, from: u64, n: usize) -> [u8; HEADER] {
 
 /// A bulk request and room for its answer.
 struct Request {
-    code: libc::c_ulong,
+    code: libc::Ioctl,
     record: usize,
     buf: Vec<u8>,
 }
 
 impl Request {
-    fn new(code: libc::c_ulong, record: usize, records: usize) -> Self {
+    fn new(code: libc::Ioctl, record: usize, records: usize) -> Self {
         Request { code, record, buf: vec![0; HEADER + records * record] }
     }
 

@@ -21,3 +21,7 @@ rustix = { version = "0.38", features = ["fs", "process"] }
 
 [dev-dependencies]
 tempfile = "3"
+
+# musl's own allocator is slow with many threads.
+[target.'cfg(target_env = "musl")'.dependencies]
+mimalloc = { version = "0.1", default-features = false }

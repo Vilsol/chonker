@@ -18,7 +18,7 @@ offset=$(awk "BEGIN { print ${#frames[@]} / $fps - $fade }")
 ffmpeg -v error -framerate $fps -i frames/frame-text-%05d.png -framerate $fps -i frames/frame-cursor-%05d.png -framerate $fps -i keys/%05d.png -filter_complex "
     [0][1]overlay=format=rgb,pad=1680:1080:(ow-iw)/2:(1000-ih)/2:color=#16161e[app];
     [app][2]overlay=0:1000:format=rgb,format=gbrp,split[film][copy];
-    [copy]trim=end_frame=1,loop=$fps:1,trim=duration=$fade,setpts=N/$fps/TB,fps=$fps[start];
+    [copy]trim=end_frame=1,loop=$fps:1,trim=duration=$fade,setpts=N/$fps/TB,fps=${fps}[start];
     [film][start]xfade=duration=$fade:offset=$offset" -c:v libx264rgb -crf 0 -preset veryfast film.mkv
 
 out=$DEMO_SCRIPTS/..

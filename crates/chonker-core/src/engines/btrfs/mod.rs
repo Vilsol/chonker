@@ -122,8 +122,8 @@ fn hidden_by_mounts(root: &Path, dev: u64) -> crate::Result<Vec<Entry>> {
 // START_SYNC returns when the kernel's own thread has begun. But that can miss the call, if it is just
 // done with an earlier commit, and sleep until the next is due, 30 s later. Calling again wakes it.
 fn commit(fd: i32) -> io::Result<()> {
-    const BTRFS_IOC_START_SYNC: libc::c_ulong = ioc(2, 24, 8);
-    const BTRFS_IOC_WAIT_SYNC: libc::c_ulong = ioc(1, 22, 8);
+    const BTRFS_IOC_START_SYNC: libc::Ioctl = ioc(2, 24, 8);
+    const BTRFS_IOC_WAIT_SYNC: libc::Ioctl = ioc(1, 22, 8);
     let start = move || {
         let mut transaction = 0u64;
         check(unsafe { libc::ioctl(fd, BTRFS_IOC_START_SYNC, &mut transaction) }).map(|_| transaction)
@@ -152,7 +152,7 @@ fn commit(fd: i32) -> io::Result<()> {
 // The tree looked in (0 stands for that of `fd`), and the path from its top to `ino`, which ends in a
 // slash.
 fn lookup(fd: i32, tree: u64, ino: u64) -> io::Result<(u64, Vec<u8>)> {
-    const BTRFS_IOC_INO_LOOKUP: libc::c_ulong = ioc(3, 18, 4096);
+    const BTRFS_IOC_INO_LOOKUP: libc::Ioctl = ioc(3, 18, 4096);
     let mut args = [0u8; 4096];
     args[..8].copy_from_slice(&tree.to_le_bytes());
     args[8..16].copy_from_slice(&ino.to_le_bytes());
