@@ -39,7 +39,7 @@ fn bytes_match_du() {
 }
 
 #[test]
-fn apparent_matches_du() {
+fn apparent_adds_up_file_sizes() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     fs::create_dir_all(root.join("a/b")).unwrap();
@@ -51,7 +51,8 @@ fn apparent_matches_du() {
     let sizes: Vec<u64> =
         text(&out.stdout).lines().map(|l| l.split('\t').next().unwrap().parse().unwrap()).collect();
     let (total, rows) = sizes.split_last().unwrap();
-    assert_eq!(*total, du(root, &["--apparent-size"]));
+    // Not compared with du: before coreutils 9.2 it also counts the folders themselves.
+    assert_eq!(*total, 12345 + 99 + 4000);
     assert_eq!(rows.iter().sum::<u64>(), *total, "a file with two names counts under one of them");
 }
 
@@ -180,7 +181,7 @@ fn total_says_what_it_could_not_read() {
     fs::create_dir(&locked).unwrap();
     fs::write(locked.join("f"), "x").unwrap();
     fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
-    let raw = text(&chonker(dir.path(), &["--timings"]).stderr).contains("ext4/");
+    let raw = text(&chonker(dir.path(), &["--timings"]).stderr).contains("ext4/read-dir");
     let out = chonker(dir.path(), &["--total"]);
     fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).unwrap();
     // The raw engine reads past permissions.
