@@ -1,0 +1,23 @@
+[package]
+name = "chonker-core"
+description = "Fast disk usage scanning for Linux: reads ext4 straight off the device, walks everything else in parallel"
+keywords = ["disk-usage", "du", "filesystem", "ext4"]
+categories = ["filesystem"]
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+libc = "0.2"
+rustix = { version = "0.38", features = ["fs"] }
+io-uring = "0.7"
+rusqlite = { version = "0.44", features = ["bundled"] }
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+thiserror = "1"
+dirs = "5"
+memmap2 = "0.9"
+bytemuck = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+tempfile = "3"

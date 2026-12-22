@@ -1,0 +1,43 @@
+[tools]
+rust = "1.96"
+zig = "latest" # C compiler where the system has none; see .cargo/cc
+"aqua:sharkdp/hyperfine" = "latest"
+
+[tasks.build]
+run = "cargo build --release"
+
+[tasks.test]
+run = "cargo test --workspace"
+
+[tasks.fs-test]
+description = "Compare with du on the filesystems mounted by crates/chonker/tests/fixtures/setup-fs.sh (as root)"
+run = "cargo test --workspace -- --ignored"
+
+[tasks.bench]
+description = "Time the main code paths; add -- DIR to choose what to scan"
+depends = ["build"]
+run = "bash scripts/bench.sh warm"
+
+[tasks.bench-cold]
+description = "The same, with nothing cached by the kernel (needs sudo)"
+depends = ["build"]
+run = "bash scripts/bench.sh cold"
+
+[tasks.compare]
+description = "Compare with other tools on four filesystems, in a virtual machine (needs Nix and KVM)"
+depends = ["build"]
+run = "bash scripts/compare/run.sh"
+
+[tasks.gen-fixtures]
+description = "Create the folders bench-phases scans (several GB)"
+run = ["cargo build --release --example genfixtures", "bash scripts/gen-fixtures.sh"]
+
+[tasks.bench-phases]
+description = "Show where a scan's time goes; add -- warm|cold [DIR]"
+depends = ["build"]
+run = "bash scripts/bench-phases.sh"
+
+[tasks.bench-profile]
+description = "Flamegraph of a scan (needs perf and cargo-flamegraph); add -- DIR to choose what to scan"
+env = { CARGO_PROFILE_RELEASE_DEBUG = "true" }
+run = "cargo flamegraph --bin chonker -o target/flamegraph.svg -- --print --force --no-index"

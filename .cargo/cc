@@ -1,0 +1,13 @@
+#!/bin/sh
+# The C compiler and linker for this repo: the system's, or zig (pinned in mise.toml) if there is none.
+command -v cc >/dev/null && exec cc "$@"
+
+# Zig spells Rust's x86_64-unknown-linux-* as x86_64-linux-*.
+for arg; do
+  shift
+  case $arg in
+    --target=x86_64-unknown-linux-*) arg=--target=x86_64-linux-${arg##*-} ;;
+  esac
+  set -- "$@" "$arg"
+done
+exec zig cc "$@"

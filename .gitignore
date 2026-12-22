@@ -1,0 +1,17 @@
+/target
+
+# saved scans and their temporary files
+*.db
+*.db-wal
+*.db-shm
+*.tmp
+
+# filesystem images for tests
+*.img
+
+# editors, OS
+.DS_Store
+*.swp
+
+# local experiments
+/spike/
