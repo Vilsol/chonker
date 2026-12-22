@@ -117,7 +117,8 @@ mod tests {
         for (i, opts) in [
             &["-b", "4096"][..],
             &["-b", "1024", "-I", "128"],
-            &["-b", "4096", "-I", "256", "-O", "orphan_file,quota,project,ea_inode"],
+            &["-b", "4096", "-I", "256", "-O", "quota,project,ea_inode"],
+            &["-b", "4096", "-I", "256", "-O", "orphan_file"],
         ]
         .iter()
         .enumerate()
@@ -126,7 +127,11 @@ mod tests {
             let img = img.to_str().unwrap();
             assert!(sh("truncate", &["-s", "600M", img]));
             let args = [&["-q", "-F", "-d", src.to_str().unwrap()][..], opts, &[img]].concat();
-            assert!(sh("mkfs.ext4", &args), "{opts:?}");
+            if !sh("mkfs.ext4", &args) {
+                assert!(opts.contains(&"orphan_file"), "{opts:?}");
+                eprintln!("skipped: orphan_file needs e2fsprogs 1.47");
+                continue;
+            }
             for c in ["rm d/f500", "rm d/f899", "write /dev/null empty"] {
                 assert!(sh("debugfs", &["-w", "-R", c, img]));
             }
