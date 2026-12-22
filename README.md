@@ -9,7 +9,14 @@ changed for a year, what grew since an earlier scan, and which files are duplica
 
 ## Install
 
-You need Linux, Rust 1.96 or newer and a C compiler.
+On Linux, x86-64 or ARM:
+
+```sh
+curl -L "https://github.com/Vilsol/chonker/releases/latest/download/chonker-$(uname -m)-linux.tar.gz" | tar xz
+sudo install chonker-*-linux/chonker /usr/local/bin/
+```
+
+Or build it yourself, with Rust 1.96 or newer and a C compiler:
 
 ```sh
 git clone https://github.com/Vilsol/chonker.git
